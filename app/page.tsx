@@ -99,7 +99,7 @@ export default async function HomePage() {
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
     <div className={isDark ? "dark" : ""}>
       <div className="min-h-screen bg-gray-50 dark:bg-[#0D0D0D] text-gray-900 dark:text-white">

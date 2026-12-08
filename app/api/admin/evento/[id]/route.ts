@@ -5,6 +5,8 @@ import { eventoConfigSchema } from "@/lib/schemas";
 import { configKey, backupKey, readJson, writeJson, copyObject } from "@/lib/s3-client";
 import { DEFAULT_EVENTO_CONFIG, type EventoConfig } from "@/lib/types";
 import { sanitizeRichText } from "@/lib/sanitize";
+import { requireAdmin } from "@/lib/require-admin";
+import { rechazarOtroEvento } from "@/lib/evento-propio";
 
 export const runtime = "nodejs";
 
@@ -14,7 +16,13 @@ export async function GET(
   _req: Request,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const { id } = params;
+
+  const otroEvento = rechazarOtroEvento(id);
+  if (otroEvento) return otroEvento;
 
   if (!ID_RX.test(id)) {
     return NextResponse.json({ error: "Invalid evento id" }, { status: 400 });
@@ -37,7 +45,13 @@ export async function PUT(
   req: Request,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const { id } = params;
+
+  const otroEvento = rechazarOtroEvento(id);
+  if (otroEvento) return otroEvento;
 
   if (!ID_RX.test(id)) {
     return NextResponse.json({ error: "Invalid evento id" }, { status: 400 });
